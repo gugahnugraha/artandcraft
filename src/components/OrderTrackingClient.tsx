@@ -6,7 +6,9 @@ import {
   ArrowLeft,
   CheckCircle2,
   Copy,
+  Eye,
   Loader2,
+  MessageSquareWarning,
   Package,
   Upload,
 } from "lucide-react";
@@ -18,6 +20,7 @@ import {
   ORDER_STATUS_META,
   ORDER_TIMELINE_STEPS,
   PAYMENT_STATUS_META,
+  PREVIEW_STATUS_META,
   STYLE_LABELS,
 } from "@/lib/format";
 import type { OrderDTO, PaymentInstructions } from "@/lib/types";
@@ -35,6 +38,49 @@ export function OrderTrackingClient({
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const [revisionItemId, setRevisionItemId] = useState<string | null>(null);
+  const [revisionText, setRevisionText] = useState("");
+  const [submittingDecisionId, setSubmittingDecisionId] = useState<string | null>(
+    null
+  );
+  const [decisionErr, setDecisionErr] = useState<string | null>(null);
+
+  async function handlePreviewDecision(
+    itemId: string,
+    decision: "approve" | "request_revision"
+  ) {
+    setSubmittingDecisionId(itemId);
+    setDecisionErr(null);
+    try {
+      const res = await fetch(
+        `/api/orders/${order.orderCode}/preview-decision`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            itemId,
+            decision,
+            feedback:
+              decision === "request_revision" ? revisionText.trim() : undefined,
+          }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal menyimpan keputusan preview.");
+      }
+      setOrder(data.order);
+      setRevisionItemId(null);
+      setRevisionText("");
+    } catch (err) {
+      setDecisionErr(
+        err instanceof Error ? err.message : "Terjadi kesalahan."
+      );
+    } finally {
+      setSubmittingDecisionId(null);
+    }
+  }
 
   const statusMeta = ORDER_STATUS_META[order.status];
   const payMeta = PAYMENT_STATUS_META[order.paymentStatus];
@@ -323,6 +369,121 @@ export function OrderTrackingClient({
                           />
                         </a>
                       ))}
+                    </div>
+                  )}
+
+                  {item.previewUrls.length > 0 && (
+                    <div className="mt-3 rounded-2xl border border-accent/30 bg-canvas p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
+                          <Eye className="h-4 w-4 text-accent" />
+                          Preview Model 3D dari Studio
+                        </span>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                            PREVIEW_STATUS_META[item.previewStatus].colorClass
+                          }`}
+                        >
+                          {PREVIEW_STATUS_META[item.previewStatus].label}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2.5">
+                        {item.previewUrls.map((url, idx) => (
+                          <a
+                            key={url}
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="h-24 w-24 overflow-hidden rounded-xl border border-line bg-surface hover:border-accent transition-colors"
+                            title="Klik untuk perbesar"
+                          >
+                            <img
+                              src={url}
+                              alt={`Preview 3D ${idx + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+
+                      {item.previewStatus === "pending_approval" && (
+                        <div className="space-y-2.5 pt-1">
+                          <p className="text-xs text-muted">
+                            Periksa hasil modeling 3D di atas. Jika sudah sesuai, klik{" "}
+                            <strong>Setujui &amp; Lanjut Cetak</strong> agar segera
+                            kami proses ke printer 3D.
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={submittingDecisionId === item.id}
+                              onClick={() =>
+                                void handlePreviewDecision(item.id, "approve")
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-full bg-sage px-4 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-60"
+                            >
+                              {submittingDecisionId === item.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                              )}
+                              Setujui &amp; Lanjut Cetak
+                            </button>
+                            <button
+                              type="button"
+                              disabled={submittingDecisionId === item.id}
+                              onClick={() => {
+                                setRevisionItemId(
+                                  revisionItemId === item.id ? null : item.id
+                                );
+                                setDecisionErr(null);
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-sand transition-colors"
+                            >
+                              <MessageSquareWarning className="h-3.5 w-3.5 text-accent" />
+                              Minta Revisi
+                            </button>
+                          </div>
+
+                          {revisionItemId === item.id && (
+                            <div className="space-y-2 pt-1">
+                              <textarea
+                                rows={2}
+                                value={revisionText}
+                                onChange={(e) => setRevisionText(e.target.value)}
+                                placeholder="Tuliskan bagian yang perlu direvisi (misal: rambut dibuat lebih pendek, senyum lebih tipis...)"
+                                className="w-full rounded-xl border border-line bg-surface p-2.5 text-xs text-ink focus:border-accent focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                disabled={submittingDecisionId === item.id}
+                                onClick={() =>
+                                  void handlePreviewDecision(
+                                    item.id,
+                                    "request_revision"
+                                  )
+                                }
+                                className="rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-dark disabled:opacity-60"
+                              >
+                                Kirim Permintaan Revisi
+                              </button>
+                            </div>
+                          )}
+
+                          {decisionErr && (
+                            <p className="text-xs text-rose-600">{decisionErr}</p>
+                          )}
+                        </div>
+                      )}
+
+                      {item.previewStatus === "revision_requested" &&
+                        item.previewFeedback && (
+                          <p className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-orange-900">
+                            <strong>Revisi yang Anda minta:</strong>{" "}
+                            {item.previewFeedback}
+                          </p>
+                        )}
                     </div>
                   )}
                 </div>

@@ -156,3 +156,28 @@ export const presignUploadSchema = z.object({
   sizeBytes: z.number().int().min(1).max(10 * 1024 * 1024),
   kind: assetKindSchema,
 });
+
+export const uploadPreviewSchema = z.object({
+  itemId: z.string().trim().min(1, "itemId wajib diisi"),
+  previewKeys: z
+    .array(z.string().trim().min(3))
+    .min(1, "Minimal 1 gambar preview wajib diunggah")
+    .max(6, "Maksimal 6 gambar preview"),
+  note: z.string().trim().max(300).optional(),
+});
+
+export const previewDecisionSchema = z
+  .object({
+    itemId: z.string().trim().min(1, "itemId wajib diisi"),
+    decision: z.enum(["approve", "request_revision"]),
+    feedback: z.string().trim().max(500).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.decision === "request_revision" && (!data.feedback || data.feedback.length < 3)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Tuliskan catatan revisi minimal 3 karakter.",
+        path: ["feedback"],
+      });
+    }
+  });

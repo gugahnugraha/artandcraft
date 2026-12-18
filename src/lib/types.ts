@@ -31,6 +31,12 @@ export type AssetKind =
   | "payment_proof"
   | "preview_render";
 
+export type PreviewStatus =
+  | "none"
+  | "pending_approval"
+  | "approved"
+  | "revision_requested";
+
 export type ModelMotif =
   | "figurine"
   | "chibi"
@@ -91,6 +97,11 @@ export interface OrderItemDTO {
   figurineStyle: FigurineStyle | null;
   photoKeys: string[];
   photoUrls: string[];
+  previewKeys: string[];
+  previewUrls: string[];
+  previewStatus: PreviewStatus;
+  previewFeedback: string | null;
+  previewUpdatedAt: string | null;
   customNotes: string | null;
 }
 

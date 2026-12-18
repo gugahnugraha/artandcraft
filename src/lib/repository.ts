@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+﻿import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import bcrypt from "bcryptjs";
@@ -35,6 +35,7 @@ import type {
   OrderStatusHistoryDTO,
   PaymentMethod,
   PaymentStatus,
+  PreviewStatus,
   PublicUserDTO,
   ShippingAddress,
   ShippingMethod,
@@ -54,7 +55,7 @@ interface StoredUser {
 }
 
 interface StoredOrder extends Omit<OrderDTO, "items" | "history" | "paymentProofUrl"> {
-  items: Omit<OrderItemDTO, "photoUrls">[];
+  items: Omit<OrderItemDTO, "photoUrls" | "previewUrls">[];
   history: OrderStatusHistoryDTO[];
 }
 
@@ -165,6 +166,10 @@ async function readLocalStore(): Promise<LocalStoreData> {
               finishingOption: "primer",
               figurineStyle: null,
               photoKeys: [],
+              previewKeys: [],
+              previewStatus: "none",
+              previewFeedback: null,
+              previewUpdatedAt: null,
               customNotes: null,
             },
           ],
@@ -257,12 +262,22 @@ function hydrateOrderDTO(order: StoredOrder): OrderDTO {
   return {
     ...order,
     paymentProofUrl: resolvePublicFileUrl(order.paymentProofKey),
-    items: order.items.map((item) => ({
-      ...item,
-      photoUrls: item.photoKeys
-        .map((k) => resolvePublicFileUrl(k))
-        .filter((v): v is string => Boolean(v)),
-    })),
+    items: order.items.map((item) => {
+      const previewKeys = Array.isArray(item.previewKeys) ? item.previewKeys : [];
+      return {
+        ...item,
+        previewKeys,
+        previewStatus: item.previewStatus ?? "none",
+        previewFeedback: item.previewFeedback ?? null,
+        previewUpdatedAt: item.previewUpdatedAt ?? null,
+        photoUrls: item.photoKeys
+          .map((k) => resolvePublicFileUrl(k))
+          .filter((v): v is string => Boolean(v)),
+        previewUrls: previewKeys
+          .map((k) => resolvePublicFileUrl(k))
+          .filter((v): v is string => Boolean(v)),
+      };
+    }),
     history: [...order.history].sort((a, b) => a.id - b.id),
   };
 }
@@ -701,7 +716,7 @@ export interface CreateOrderInput {
 
 export async function createOrder(input: CreateOrderInput): Promise<OrderDTO> {
   // Always recalculate pricing server-side (never trust client unitPrice!)
-  const resolvedItems: Omit<OrderItemDTO, "photoUrls">[] = [];
+  const resolvedItems: Omit<OrderItemDTO, "photoUrls" | "previewUrls">[] = [];
   let subtotal = 0;
   let totalWeightGrams = 0;
 
@@ -759,6 +774,10 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderDTO> {
       finishingOption: item.finishingOption,
       figurineStyle: item.itemType === "custom_photo" ? item.figurineStyle ?? "chibi" : null,
       photoKeys: item.photoKeys,
+      previewKeys: [],
+      previewStatus: "none",
+      previewFeedback: null,
+      previewUpdatedAt: null,
       customNotes: item.customNotes ?? null,
     });
   }
@@ -856,6 +875,9 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderDTO> {
         finishingOption: it.finishingOption,
         figurineStyle: it.figurineStyle,
         photoKeys: it.photoKeys,
+        previewKeys: it.previewKeys,
+        previewStatus: it.previewStatus,
+        previewFeedback: it.previewFeedback,
         customNotes: it.customNotes,
       }))
     );
@@ -922,6 +944,10 @@ async function hydrateDbOrders(rows: (typeof orders.$inferSelect)[]): Promise<Or
         finishingOption: i.finishingOption as FinishingOption,
         figurineStyle: i.figurineStyle as FigurineStyle | null,
         photoKeys: Array.isArray(i.photoKeys) ? i.photoKeys : [],
+        previewKeys: Array.isArray(i.previewKeys) ? i.previewKeys : [],
+        previewStatus: (i.previewStatus as PreviewStatus) ?? "none",
+        previewFeedback: i.previewFeedback ?? null,
+        previewUpdatedAt: i.previewUpdatedAt ? i.previewUpdatedAt.toISOString() : null,
         customNotes: i.customNotes,
       }));
 
@@ -1097,6 +1123,224 @@ export async function submitOrderPaymentProof(
     actorName: "Pelanggan",
     createdAt: now.toISOString(),
   });
+  await writeLocalStore(store);
+  return hydrateOrderDTO(found);
+}
+
+export async function uploadItemPreviewRenders(
+  orderId: string,
+  input: {
+    itemId: string;
+    previewKeys: string[];
+    note?: string;
+    actorName: string;
+  }
+): Promise<OrderDTO | null> {
+  const now = new Date();
+
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const orderRows = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.id, orderId))
+      .limit(1);
+    if (orderRows.length === 0) return null;
+    const order = orderRows[0];
+
+    const updatedItems = await db
+      .update(orderItems)
+      .set({
+        previewKeys: input.previewKeys,
+        previewStatus: "pending_approval",
+        previewFeedback: null,
+        previewUpdatedAt: now,
+      })
+      .where(and(eq(orderItems.id, input.itemId), eq(orderItems.orderId, orderId)))
+      .returning();
+
+    if (updatedItems.length === 0) return null;
+
+    const nextOrderStatus: OrderStatus =
+      order.status === "payment_verification" || order.status === "pending_payment"
+        ? "modeling"
+        : order.status;
+
+    await db
+      .update(orders)
+      .set({ status: nextOrderStatus, updatedAt: now })
+      .where(eq(orders.id, orderId));
+
+    await db.insert(orderStatusHistory).values({
+      orderId,
+      status: nextOrderStatus,
+      note:
+        input.note?.trim() ||
+        `Preview 3D untuk "${updatedItems[0].title}" diunggah studio â€” menunggu persetujuan pelanggan.`,
+      actorName: input.actorName,
+    });
+
+    const refreshed = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.id, orderId))
+      .limit(1);
+    const [dto] = await hydrateDbOrders(refreshed);
+    return dto ?? null;
+  }
+
+  const store = await readLocalStore();
+  const found = store.orders.find((o) => o.id === orderId);
+  if (!found) return null;
+
+  const targetItem = found.items.find((i) => i.id === input.itemId);
+  if (!targetItem) return null;
+
+  targetItem.previewKeys = input.previewKeys;
+  targetItem.previewStatus = "pending_approval";
+  targetItem.previewFeedback = null;
+  targetItem.previewUpdatedAt = now.toISOString();
+
+  if (found.status === "payment_verification" || found.status === "pending_payment") {
+    found.status = "modeling";
+  }
+  found.updatedAt = now.toISOString();
+
+  store.historyCounter += 1;
+  found.history.push({
+    id: store.historyCounter,
+    status: found.status,
+    note:
+      input.note?.trim() ||
+      `Preview 3D untuk "${targetItem.title}" diunggah studio â€” menunggu persetujuan pelanggan.`,
+    actorName: input.actorName,
+    createdAt: now.toISOString(),
+  });
+  await writeLocalStore(store);
+  return hydrateOrderDTO(found);
+}
+
+export async function submitPreviewDecision(
+  orderCode: string,
+  input: {
+    itemId: string;
+    decision: "approve" | "request_revision";
+    feedback?: string;
+  }
+): Promise<OrderDTO | null> {
+  const code = orderCode.trim().toUpperCase();
+  const now = new Date();
+  const nextPreviewStatus: PreviewStatus =
+    input.decision === "approve" ? "approved" : "revision_requested";
+
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const orderRows = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.orderCode, code))
+      .limit(1);
+    if (orderRows.length === 0) return null;
+    const order = orderRows[0];
+
+    const updatedItems = await db
+      .update(orderItems)
+      .set({
+        previewStatus: nextPreviewStatus,
+        previewFeedback:
+          input.decision === "request_revision" ? input.feedback?.trim() || null : null,
+        previewUpdatedAt: now,
+      })
+      .where(and(eq(orderItems.id, input.itemId), eq(orderItems.orderId, order.id)))
+      .returning();
+
+    if (updatedItems.length === 0) return null;
+
+    const allItems = await db
+      .select()
+      .from(orderItems)
+      .where(eq(orderItems.orderId, order.id));
+
+    const hasPendingOrRevision = allItems.some(
+      (it) =>
+        it.previewStatus === "pending_approval" ||
+        it.previewStatus === "revision_requested"
+    );
+
+    let nextOrderStatus: OrderStatus = order.status;
+    if (input.decision === "approve" && order.status === "modeling" && !hasPendingOrRevision) {
+      nextOrderStatus = "printing";
+    } else if (input.decision === "request_revision" && order.status === "printing") {
+      nextOrderStatus = "modeling";
+    }
+
+    await db
+      .update(orders)
+      .set({ status: nextOrderStatus, updatedAt: now })
+      .where(eq(orders.id, order.id));
+
+    const historyNote =
+      input.decision === "approve"
+        ? `Pelanggan menyetujui preview 3D "${updatedItems[0].title}".${
+            nextOrderStatus === "printing" ? " Pesanan otomatis masuk antrean cetak 3D." : ""
+          }`
+        : `Pelanggan meminta revisi preview 3D "${updatedItems[0].title}": ${input.feedback?.trim()}`;
+
+    await db.insert(orderStatusHistory).values({
+      orderId: order.id,
+      status: nextOrderStatus,
+      note: historyNote,
+      actorName: "Pelanggan",
+    });
+
+    const refreshed = await db
+      .select()
+      .from(orders)
+      .where(eq(orders.id, order.id))
+      .limit(1);
+    const [dto] = await hydrateDbOrders(refreshed);
+    return dto ?? null;
+  }
+
+  const store = await readLocalStore();
+  const found = store.orders.find((o) => o.orderCode.toUpperCase() === code);
+  if (!found) return null;
+
+  const targetItem = found.items.find((i) => i.id === input.itemId);
+  if (!targetItem) return null;
+
+  targetItem.previewStatus = nextPreviewStatus;
+  targetItem.previewFeedback =
+    input.decision === "request_revision" ? input.feedback?.trim() || null : null;
+  targetItem.previewUpdatedAt = now.toISOString();
+
+  const hasPendingOrRevision = found.items.some(
+    (it) =>
+      it.previewStatus === "pending_approval" ||
+      it.previewStatus === "revision_requested"
+  );
+
+  if (input.decision === "approve" && found.status === "modeling" && !hasPendingOrRevision) {
+    found.status = "printing";
+  } else if (input.decision === "request_revision" && found.status === "printing") {
+    found.status = "modeling";
+  }
+  found.updatedAt = now.toISOString();
+
+  store.historyCounter += 1;
+  found.history.push({
+    id: store.historyCounter,
+    status: found.status,
+    note:
+      input.decision === "approve"
+        ? `Pelanggan menyetujui preview 3D "${targetItem.title}".${
+            found.status === "printing" ? " Pesanan otomatis masuk antrean cetak 3D." : ""
+          }`
+        : `Pelanggan meminta revisi preview 3D "${targetItem.title}": ${input.feedback?.trim()}`,
+    actorName: "Pelanggan",
+    createdAt: now.toISOString(),
+  });
+
   await writeLocalStore(store);
   return hydrateOrderDTO(found);
 }

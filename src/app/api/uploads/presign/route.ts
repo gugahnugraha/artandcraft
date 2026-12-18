@@ -17,7 +17,10 @@ export async function POST(request: Request) {
       );
     }
 
-    if (parsed.data.kind === "model_thumbnail") {
+    if (
+      parsed.data.kind === "model_thumbnail" ||
+      parsed.data.kind === "preview_render"
+    ) {
       const user = await getSessionUserFromRequest(request);
       if (user?.role !== "admin") {
         return NextResponse.json({ error: "Akses khusus admin." }, { status: 403 });

@@ -44,11 +44,15 @@ export async function POST(request: Request) {
       );
     }
 
-    // Only admin can upload catalog model thumbnails
+    // Only admin can upload catalog model thumbnails or 3D preview renders
     const sessionUser = await getSessionUserFromRequest(request);
-    if (kindParsed.data === "model_thumbnail" && sessionUser?.role !== "admin") {
+    if (
+      (kindParsed.data === "model_thumbnail" ||
+        kindParsed.data === "preview_render") &&
+      sessionUser?.role !== "admin"
+    ) {
       return NextResponse.json(
-        { error: "Hanya admin yang dapat mengunggah gambar model." },
+        { error: "Hanya admin yang dapat mengunggah aset ini." },
         { status: 403 }
       );
     }

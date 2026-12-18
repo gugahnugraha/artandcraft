@@ -22,6 +22,7 @@ import {
   MATERIAL_LABELS,
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
+  PREVIEW_STATUS_META,
   STYLE_LABELS,
 } from "@/lib/format";
 import { CATALOG_CATEGORIES } from "@/lib/pricing";
@@ -94,6 +95,10 @@ export function AdminDashboardClient({
   const [uploadingThumb, setUploadingThumb] = useState(false);
   const [savingModel, setSavingModel] = useState(false);
   const [modelFeedback, setModelFeedback] = useState<string | null>(null);
+  const [uploadingPreviewItemId, setUploadingPreviewItemId] = useState<string | null>(
+    null
+  );
+  const [previewUploadMsg, setPreviewUploadMsg] = useState<string | null>(null);
 
   const filteredOrders = useMemo(() => {
     if (statusFilter === "all") return orders;
@@ -219,6 +224,58 @@ export function AdminDashboardClient({
     const res = await fetch(`/api/models/${id}`, { method: "DELETE" });
     if (res.ok) {
       setModels((prev) => prev.filter((m) => m.id !== id));
+    }
+  }
+
+  async function handleUploadItemPreview(
+    orderId: string,
+    itemId: string,
+    files: FileList | null
+  ) {
+    if (!files || files.length === 0) return;
+    setUploadingPreviewItemId(itemId);
+    setPreviewUploadMsg(null);
+    try {
+      const uploadedKeys: string[] = [];
+      for (const file of Array.from(files).slice(0, 6)) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("kind", "preview_render");
+        const upRes = await fetch("/api/uploads", {
+          method: "POST",
+          body: formData,
+        });
+        const upData = await upRes.json();
+        if (!upRes.ok) {
+          throw new Error(upData.error || "Gagal mengunggah gambar preview.");
+        }
+        uploadedKeys.push(upData.objectKey);
+      }
+
+      const res = await fetch(`/api/admin/orders/${orderId}/preview`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          itemId,
+          previewKeys: uploadedKeys,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal menyimpan preview 3D.");
+      }
+
+      setOrders((prev) =>
+        prev.map((o) => (o.id === data.order.id ? data.order : o))
+      );
+      setEditStatus(data.order.status);
+      setPreviewUploadMsg("Preview 3D terkirim ke pelanggan untuk persetujuan.");
+    } catch (err) {
+      setPreviewUploadMsg(
+        err instanceof Error ? err.message : "Gagal mengunggah preview."
+      );
+    } finally {
+      setUploadingPreviewItemId(null);
     }
   }
 
@@ -452,8 +509,91 @@ export function AdminDashboardClient({
                           ))}
                         </div>
                       )}
+
+                      {/* Preview 3D Studio & Status Persetujuan */}
+                      <div className="mt-3 border-t border-line/70 pt-3 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-ink">
+                              Approval Preview 3D:
+                            </span>
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                PREVIEW_STATUS_META[item.previewStatus].colorClass
+                              }`}
+                            >
+                              {PREVIEW_STATUS_META[item.previewStatus].label}
+                            </span>
+                          </div>
+
+                          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-sand transition-colors">
+                            {uploadingPreviewItemId === item.id ? (
+                              <>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                Mengunggah...
+                              </>
+                            ) : (
+                              <>
+                                <Upload className="h-3.5 w-3.5 text-accent" />
+                                {item.previewUrls.length > 0
+                                  ? "Ganti Preview 3D"
+                                  : "Upload Preview 3D"}
+                              </>
+                            )}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              multiple
+                              className="hidden"
+                              onChange={(e) =>
+                                void handleUploadItemPreview(
+                                  selectedOrder.id,
+                                  item.id,
+                                  e.target.files
+                                )
+                              }
+                            />
+                          </label>
+                        </div>
+
+                        {item.previewUrls.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {item.previewUrls.map((url, idx) => (
+                              <a
+                                key={url}
+                                href={url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group relative h-16 w-16 overflow-hidden rounded-xl border border-accent/40 bg-surface"
+                              >
+                                <img
+                                  src={url}
+                                  alt={`Preview 3D ${idx + 1}`}
+                                  className="h-full w-full object-cover"
+                                />
+                                <span className="absolute bottom-1 right-1 rounded bg-ink/80 p-0.5 text-white opacity-0 group-hover:opacity-100">
+                                  <ExternalLink className="h-2.5 w-2.5" />
+                                </span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
+
+                        {item.previewStatus === "revision_requested" &&
+                          item.previewFeedback && (
+                            <p className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-orange-900">
+                              <strong>Catatan Revisi Pelanggan:</strong>{" "}
+                              {item.previewFeedback}
+                            </p>
+                          )}
+                      </div>
                     </div>
                   ))}
+                  {previewUploadMsg && (
+                    <p className="text-xs font-semibold text-sage">
+                      {previewUploadMsg}
+                    </p>
+                  )}
                 </div>
 
                 {/* Payment Proof */}

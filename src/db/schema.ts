@@ -172,6 +172,10 @@ export const orderItems = pgTable(
     finishingOption: text("finishing_option").notNull(), // "raw" | "primer" | "painted"
     figurineStyle: text("figurine_style"), // "chibi" | "stylized" | "realistic" | "bust"
     photoKeys: jsonb("photo_keys").$type<string[]>().notNull().default([]),
+    previewKeys: jsonb("preview_keys").$type<string[]>().notNull().default([]),
+    previewStatus: text("preview_status").notNull().default("none"),
+    previewFeedback: text("preview_feedback"),
+    previewUpdatedAt: timestamp("preview_updated_at", { withTimezone: true }),
     customNotes: text("custom_notes"),
   },
   (table) => [index("order_items_order_idx").on(table.orderId)]

@@ -4,6 +4,7 @@ import type {
   MaterialOption,
   OrderStatus,
   PaymentStatus,
+  PreviewStatus,
 } from "./types";
 
 export function formatRupiah(amount: number): string {
@@ -120,4 +121,26 @@ export const STYLE_LABELS: Record<FigurineStyle, string> = {
   stylized: "Stylized",
   bust: "Portrait Bust",
   realistic: "Realistic Full Body",
+};
+
+export const PREVIEW_STATUS_META: Record<
+  PreviewStatus,
+  { label: string; colorClass: string }
+> = {
+  none: {
+    label: "Belum Ada Preview",
+    colorClass: "bg-stone-100 text-stone-700 border-stone-200",
+  },
+  pending_approval: {
+    label: "Menunggu Persetujuan Anda",
+    colorClass: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+  approved: {
+    label: "Disetujui untuk Cetak",
+    colorClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+  revision_requested: {
+    label: "Revisi Diminta",
+    colorClass: "bg-orange-50 text-orange-800 border-orange-200",
+  },
 };
