@@ -79,11 +79,15 @@ interface LocalStoreData {
 }
 
 const LOCAL_STORE_PATH = path.join(process.cwd(), ".data", "store.json");
+let memoryStoreCache: LocalStoreData | null = null;
 
 async function readLocalStore(): Promise<LocalStoreData> {
+  if (memoryStoreCache) return memoryStoreCache;
   try {
     const raw = await fs.readFile(LOCAL_STORE_PATH, "utf8");
-    return JSON.parse(raw) as LocalStoreData;
+    const parsed = JSON.parse(raw) as LocalStoreData;
+    memoryStoreCache = parsed;
+    return parsed;
   } catch {
     const adminEmail = (process.env.ADMIN_EMAIL ?? "admin@artandcraft.id").toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD ?? "artandcraft123";
@@ -190,8 +194,13 @@ async function readLocalStore(): Promise<LocalStoreData> {
 }
 
 async function writeLocalStore(store: LocalStoreData): Promise<void> {
-  await fs.mkdir(path.dirname(LOCAL_STORE_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+  memoryStoreCache = store;
+  try {
+    await fs.mkdir(path.dirname(LOCAL_STORE_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+  } catch {
+    // Read-only serverless filesystem fallback (keep in-memory store until DATABASE_URL is configured)
+  }
 }
 
 export function getDataSourceMode(): "neon" | "local" {
