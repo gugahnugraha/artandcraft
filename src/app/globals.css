@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f7f5f0;
+  --surface: #fffdf9;
+  --sand: #ece6da;
+  --ink: #1c1917;
+  --muted: #655d56;
+  --accent: #c2593a;
+  --accent-dark: #9e4328;
+  --sage: #2d6a4f;
+  --line: #e2dacb;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
+  --color-sage: var(--sage);
+  --color-line: var(--line);
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Subtle architectural dot grid for studio workshop feel */
+.studio-grid {
+  background-image: radial-gradient(rgba(28, 25, 23, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Pedestal shadow for figurine previews */
+.pedestal-shadow {
+  box-shadow:
+    0 1px 2px rgba(28, 25, 23, 0.04),
+    0 12px 32px -12px rgba(28, 25, 23, 0.14);
+}
