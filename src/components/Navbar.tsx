@@ -89,15 +89,15 @@ export function Navbar() {
           href="/"
           className="flex items-center gap-3 text-ink hover:opacity-90 transition-opacity"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-surface shadow-sm font-display text-lg font-bold">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-ink via-[#1f2437] to-[#312e81] text-surface shadow-sm font-display text-base font-bold tracking-tighter">
             a&amp;c
           </span>
           <div className="leading-none">
-            <span className="font-display text-xl font-semibold tracking-tight block">
+            <span className="font-display text-xl font-bold tracking-tight block">
               artandcraft
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
-              Artisan &amp; 3D Studio
+            <span className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-muted">
+              Crafted by Hand &amp; Tech
             </span>
           </div>
         </Link>

@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart-context";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-const jakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-jakarta",
-  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-dm-sans",
+  weight: ["400", "500", "600", "700"],
 });
 
-const fraunces = Fraunces({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-space-grotesk",
   weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "artandcraft — Marketplace Karya Seni DIY & Studio Cetak 3D",
+    default: "artandcraft — Wujudkan Imajinasi Jadi Karya Nyata",
     template: "%s | artandcraft.id",
   },
   description:
-    "Platform marketplace kurasi karya seni DIY, kerajinan perajin lokal, dan studio cetak 3D custom dari foto di artandcraft.id.",
+    "Dari tangan perajin hingga presisi 3D — marketplace karya seni DIY, dekorasi unik, dan studio custom figurine dari foto di artandcraft.id.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://artandcraft.id"),
 };
 
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${jakarta.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-canvas text-ink">
         <CartProvider>

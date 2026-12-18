@@ -146,23 +146,22 @@ export default function HomePage() {
     <div>
       {/* HERO BENTO */}
       <section className="studio-grid border-b border-line">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7 space-y-6">
             <Badge variant="accent">
               <Compass className="h-3.5 w-3.5" />
-              Marketplace Karya Seni DIY &amp; Studio Cetak 3D — artandcraft.id
+              Crafted by Hand &amp; Tech — artandcraft.id
             </Badge>
 
-            <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-[58px]">
-              Rumah kurasi{" "}
-              <span className="text-accent">karya seni DIY</span> &amp;{" "}
-              figurine custom.
+            <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[62px]">
+              Wujudkan imajinasi jadi{" "}
+              <span className="craft-gradient-text">karya nyata.</span>
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Temukan kreasi unik buatan studio &amp; perajin Indonesia, atau ubah
-              foto momen personal Anda menjadi figurine 3D nyata. Transparan dari
-              tahap preview desain hingga paket tiba di rumah Anda.
+              Dari tangan perajin hingga presisi 3D — temukan kurasi karya seni DIY,
+              dekorasi estetik, dan figurine custom dari foto personal Anda.
+              Transparan dari tahap preview desain hingga tiba di genggaman.
             </p>
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
@@ -176,18 +175,18 @@ export default function HomePage() {
               </ButtonLink>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 border-t border-line/80 pt-6 max-w-lg">
+            <div className="grid grid-cols-3 gap-4 border-t border-line/90 pt-6 max-w-lg">
               <div>
-                <p className="font-display text-2xl font-semibold text-ink">8K</p>
+                <p className="font-display text-2xl font-bold text-ink">8K</p>
                 <p className="text-xs text-muted">Presisi Resin Studio</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-semibold text-ink">100%</p>
+                <p className="font-display text-2xl font-bold text-sage">100%</p>
                 <p className="text-xs text-muted">Approval Preview 3D</p>
               </div>
               <div>
-                <p className="font-display text-2xl font-semibold text-ink">DIY</p>
-                <p className="text-xs text-muted">Siap Ekspansi Perajin</p>
+                <p className="font-display text-2xl font-bold text-accent">DIY</p>
+                <p className="text-xs text-muted">Ekosistem Perajin</p>
               </div>
             </div>
           </div>
@@ -197,26 +196,26 @@ export default function HomePage() {
             <div className="grid grid-cols-2 gap-3.5">
               <Link
                 href="/custom"
-                className="group col-span-2 relative overflow-hidden rounded-[28px] border border-line bg-surface p-3.5 pedestal-shadow transition-all hover:-translate-y-0.5"
+                className="group col-span-2 relative overflow-hidden rounded-[28px] border border-line bg-surface p-3.5 pedestal-shadow transition-all hover:-translate-y-0.5 hover:border-accent/40"
               >
                 <div className="aspect-[16/10] overflow-hidden rounded-[20px] border border-line/80">
                   <ModelArtwork
                     motif="chibi"
-                    accentColor="#C85334"
+                    accentColor="#E14832"
                     alt="Layanan Custom Figurine dari Foto"
                     className="transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
                 <div className="mt-3 flex items-center justify-between px-1.5">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-                      Layanan Unggulan Saat Ini
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                      Layanan Unggulan
                     </p>
-                    <p className="font-display text-lg font-semibold text-ink">
+                    <p className="font-display text-lg font-bold text-ink">
                       Custom Figurine dari Foto
                     </p>
                   </div>
-                  <span className="rounded-full bg-sand px-3 py-1 text-xs font-bold text-ink">
+                  <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent">
                     Mulai Rp245rb
                   </span>
                 </div>
@@ -224,35 +223,35 @@ export default function HomePage() {
 
               <Link
                 href="/gallery"
-                className="group rounded-[24px] border border-line bg-surface p-4 pedestal-shadow transition-all hover:-translate-y-0.5"
+                className="group rounded-[24px] border border-line bg-surface p-4 pedestal-shadow transition-all hover:-translate-y-0.5 hover:border-sage/40"
               >
                 <div className="aspect-square overflow-hidden rounded-2xl border border-line/70 mb-3">
                   <ModelArtwork
                     motif="vase"
-                    accentColor="#245945"
+                    accentColor="#0F766E"
                     alt="Dekorasi Minimalis"
                     className="transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
                 <p className="text-xs font-bold text-ink">Dekorasi &amp; Kriya</p>
-                <p className="text-[11px] text-muted mt-0.5">Siap dipesan</p>
+                <p className="text-[11px] text-sage font-medium mt-0.5">Siap dipesan</p>
               </Link>
 
               <Link
                 href="/orders/AC-DEMO-2026"
-                className="group flex flex-col justify-between rounded-[24px] border border-line bg-ink p-4 text-surface pedestal-shadow transition-all hover:-translate-y-0.5"
+                className="group flex flex-col justify-between rounded-[24px] border border-indigo-950/30 bg-gradient-to-br from-ink via-[#1b1f36] to-[#312e81] p-4 text-surface pedestal-shadow transition-all hover:-translate-y-0.5"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-pink-500 text-white shadow-sm">
                   <CheckCircle2 className="h-4 w-4" />
                 </span>
                 <div className="space-y-1.5 mt-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
                     Transparan
                   </p>
-                  <p className="font-display text-base font-semibold leading-snug text-white">
+                  <p className="font-display text-base font-bold leading-snug text-white">
                     Approval Preview sebelum cetak
                   </p>
-                  <p className="text-[11px] text-surface/65">
+                  <p className="text-[11px] text-surface/75">
                     Cek demo pelacakan →
                   </p>
                 </div>
@@ -334,46 +333,46 @@ export default function HomePage() {
         <div className="grid gap-6 md:grid-cols-2">
           <Link
             href="/custom"
-            className="group relative overflow-hidden rounded-[32px] border border-line bg-ink p-8 sm:p-10 text-surface transition-all hover:-translate-y-0.5 pedestal-shadow"
+            className="group relative overflow-hidden rounded-[32px] border border-indigo-950/20 bg-gradient-to-br from-ink via-[#181b2e] to-[#2e1065] p-8 sm:p-10 text-surface transition-all hover:-translate-y-0.5 pedestal-shadow"
           >
             <div className="relative z-10 max-w-md space-y-4">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-pink-500 text-white shadow-sm">
                 <Camera className="h-5 w-5" />
               </span>
-              <h2 className="font-display text-3xl font-semibold text-white">
+              <h2 className="font-display text-3xl font-bold text-white">
                 Punya Ide atau Foto Sendiri?
               </h2>
-              <p className="text-sm leading-relaxed text-surface/75">
+              <p className="text-sm leading-relaxed text-surface/80">
                 Unggah foto personal Anda untuk dijadikan figurine custom. Kami
                 kirimkan preview model 3D untuk Anda setujui sebelum dicetak.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 group-hover:gap-2.5 transition-all">
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-300 group-hover:gap-2.5 transition-all">
                 Mulai Pesan Custom <ArrowRight className="h-4 w-4" />
               </span>
             </div>
-            <div className="pointer-events-none absolute -bottom-12 -right-12 h-52 w-52 rounded-full bg-accent/25 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-12 -right-12 h-56 w-56 rounded-full bg-accent/30 blur-3xl" />
           </Link>
 
           <Link
             href="/gallery"
-            className="group relative overflow-hidden rounded-[32px] border border-line bg-sand p-8 sm:p-10 text-ink transition-all hover:-translate-y-0.5 pedestal-shadow"
+            className="group relative overflow-hidden rounded-[32px] border border-line bg-gradient-to-br from-surface via-sand/70 to-teal-50/70 p-8 sm:p-10 text-ink transition-all hover:-translate-y-0.5 pedestal-shadow"
           >
             <div className="relative z-10 max-w-md space-y-4">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-surface">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-sage text-white shadow-sm">
                 <Store className="h-5 w-5" />
               </span>
-              <h2 className="font-display text-3xl font-semibold text-ink">
+              <h2 className="font-display text-3xl font-bold text-ink">
                 Jelajahi Marketplace Katalog
               </h2>
               <p className="text-sm leading-relaxed text-muted">
                 Temukan karakter, miniatur, dekorasi meja, hingga hadiah unik siap
                 cetak dengan pilihan material dan finishing yang fleksibel.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent group-hover:gap-2.5 transition-all">
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-sage group-hover:gap-2.5 transition-all">
                 Buka Katalog Karya <ArrowRight className="h-4 w-4" />
               </span>
             </div>
-            <div className="pointer-events-none absolute -bottom-12 -right-12 h-52 w-52 rounded-full bg-sage/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-12 -right-12 h-56 w-56 rounded-full bg-sage/20 blur-3xl" />
           </Link>
         </div>
       </section>

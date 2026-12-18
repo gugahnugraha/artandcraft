@@ -6,22 +6,22 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-12">
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-white font-display text-lg font-bold">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-indigo-600 text-white font-display text-base font-bold tracking-tighter">
               a&amp;c
             </span>
             <div>
-              <span className="font-display text-2xl font-semibold tracking-tight text-white block leading-none">
+              <span className="font-display text-2xl font-bold tracking-tight text-white block leading-none">
                 artandcraft
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-surface/55">
-                DIY Craft Marketplace &amp; Studio
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-surface/60">
+                Crafted by Hand &amp; Tech
               </span>
             </div>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-surface/70">
-            Rumah kurasi bagi para perajin, kreator DIY, dan pecinta karya seni fisik
-            di Indonesia. Dimulai dengan layanan unggulan Cetak 3D &amp; Custom
-            Figurine, berkembang menuju marketplace kolaboratif lintas medium.
+          <p className="max-w-md text-sm leading-relaxed text-surface/75">
+            Dari tangan perajin hingga presisi 3D — wujudkan imajinasi jadi karya
+            nyata. Marketplace kurasi seni DIY, dekorasi estetik, dan custom
+            figurine di Indonesia.
           </p>
           <p className="text-xs text-surface/50">
             Platform resmi: <span className="text-surface/85 font-semibold">artandcraft.id</span>
