@@ -192,3 +192,19 @@ export const creatorApplicationSchema = z.object({
   portfolioUrl: z.string().trim().max(250).optional(),
   bio: z.string().trim().min(15, "Ceritakan singkat karya Anda (min. 15 karakter)").max(800),
 });
+
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80),
+  phone: z.string().trim().min(8, "No. WhatsApp minimal 8 digit").max(25).nullable().optional(),
+});
+
+export const adminUpdateUserSchema = z.object({
+  role: z.enum(["customer", "creator", "admin"]),
+  creatorType: z.enum(["digital_creator", "artisan"]).nullable().optional(),
+  isActive: z.boolean(),
+});
+
+export const adminReviewApplicationSchema = z.object({
+  status: z.enum(["approved", "rejected"]),
+  creatorType: z.enum(["digital_creator", "artisan"]).default("artisan"),
+});

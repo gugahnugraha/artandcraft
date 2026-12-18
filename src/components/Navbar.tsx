@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { href: "/custom", label: "Custom Studio" },
   { href: "/creators", label: "Kreator" },
   { href: "/orders", label: "Lacak Pesanan" },
-  { href: "/admin", label: "Admin" },
+  { href: "/account", label: "Akun" },
 ];
 
 function DesktopNavLinks() {

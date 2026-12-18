@@ -4,7 +4,9 @@ import { getSessionUserFromRequest } from "@/lib/auth";
 import {
   getDataSourceMode,
   listCatalogModels,
+  listCreatorApplications,
   listOrders,
+  listUsers,
 } from "@/lib/repository";
 import { getStorageDriver } from "@/lib/storage";
 import { AdminDashboardClient } from "@/components/AdminDashboardClient";
@@ -15,9 +17,11 @@ async function AdminLoader() {
     redirect("/login?next=/admin");
   }
 
-  const [orders, models] = await Promise.all([
+  const [orders, models, users, applications] = await Promise.all([
     listOrders(),
     listCatalogModels({ includeInactive: true }),
+    listUsers(),
+    listCreatorApplications(),
   ]);
 
   return (
@@ -25,6 +29,8 @@ async function AdminLoader() {
       adminUser={user}
       initialOrders={orders}
       initialModels={models}
+      initialUsers={users}
+      initialApplications={applications}
       dataSourceMode={getDataSourceMode()}
       storageDriver={getStorageDriver()}
     />

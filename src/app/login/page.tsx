@@ -40,7 +40,7 @@ function LoginFormInner() {
       if (data.user?.role === "admin") {
         router.push("/admin");
       } else {
-        router.push(redirectTo === "/admin" ? "/orders" : redirectTo);
+        router.push(redirectTo === "/admin" ? "/account" : redirectTo);
       }
       router.refresh();
     } catch (err) {

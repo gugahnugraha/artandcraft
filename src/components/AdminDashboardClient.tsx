@@ -12,6 +12,7 @@ import {
   Plus,
   Trash2,
   Upload,
+  Users,
 } from "lucide-react";
 import {
   FINISHING_LABELS,
@@ -25,13 +26,17 @@ import {
 } from "@/lib/format";
 import { CATALOG_CATEGORIES } from "@/lib/pricing";
 import type {
+  AdminUserListDTO,
   CatalogModelDTO,
+  CreatorApplicationDTO,
+  CreatorType,
   MaterialOption,
   ModelMotif,
   OrderDTO,
   OrderStatus,
   PaymentStatus,
   PublicUserDTO,
+  UserRole,
 } from "@/lib/types";
 import { ModelArtwork } from "./ModelArtwork";
 
@@ -39,6 +44,8 @@ interface AdminDashboardClientProps {
   adminUser: PublicUserDTO;
   initialOrders: OrderDTO[];
   initialModels: CatalogModelDTO[];
+  initialUsers: AdminUserListDTO[];
+  initialApplications: CreatorApplicationDTO[];
   dataSourceMode: "neon" | "local";
   storageDriver: "s3" | "local";
 }
@@ -47,11 +54,19 @@ export function AdminDashboardClient({
   adminUser,
   initialOrders,
   initialModels,
+  initialUsers,
+  initialApplications,
 }: AdminDashboardClientProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"orders" | "models">("orders");
+  const [tab, setTab] = useState<"orders" | "models" | "users">("orders");
   const [orders, setOrders] = useState<OrderDTO[]>(initialOrders);
   const [models, setModels] = useState<CatalogModelDTO[]>(initialModels);
+  const [usersList, setUsersList] = useState<AdminUserListDTO[]>(initialUsers);
+  const [applications, setApplications] =
+    useState<CreatorApplicationDTO[]>(initialApplications);
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
+  const [reviewingAppId, setReviewingAppId] = useState<string | null>(null);
+  const [userFeedback, setUserFeedback] = useState<string | null>(null);
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(
     initialOrders[0]?.id ?? null
@@ -281,6 +296,70 @@ export function AdminDashboardClient({
     router.refresh();
   }
 
+  async function handleUpdateUserRole(
+    userId: string,
+    role: UserRole,
+    creatorType: CreatorType | null,
+    isActive: boolean
+  ) {
+    setUpdatingUserId(userId);
+    setUserFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/users/${userId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role, creatorType, isActive }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memperbarui pengguna.");
+      setUsersList((prev) =>
+        prev.map((u) => (u.id === data.user.id ? data.user : u))
+      );
+      setUserFeedback(`Akun ${data.user.name} berhasil diperbarui.`);
+    } catch (err) {
+      setUserFeedback(err instanceof Error ? err.message : "Terjadi kesalahan.");
+    } finally {
+      setUpdatingUserId(null);
+    }
+  }
+
+  async function handleReviewApplication(
+    appId: string,
+    status: "approved" | "rejected",
+    creatorType: CreatorType = "artisan"
+  ) {
+    setReviewingAppId(appId);
+    setUserFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/creator-applications/${appId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, creatorType }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memproses pengajuan.");
+      setApplications((prev) =>
+        prev.map((a) => (a.id === data.application.id ? data.application : a))
+      );
+      if (data.promotedUser) {
+        const usersRes = await fetch("/api/admin/users");
+        if (usersRes.ok) {
+          const usersData = await usersRes.json();
+          setUsersList(usersData.users ?? []);
+        }
+      }
+      setUserFeedback(
+        status === "approved"
+          ? `Pengajuan "${data.application.studioName}" disetujui.`
+          : `Pengajuan "${data.application.studioName}" ditolak.`
+      );
+    } catch (err) {
+      setUserFeedback(err instanceof Error ? err.message : "Terjadi kesalahan.");
+    } finally {
+      setReviewingAppId(null);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
       {/* Header */}
@@ -334,7 +413,7 @@ export function AdminDashboardClient({
       </div>
 
       {/* Tabs */}
-      <div className="inline-flex rounded-full border border-line bg-sand p-1">
+      <div className="inline-flex flex-wrap rounded-full border border-line bg-sand p-1 gap-1">
         <button
           type="button"
           onClick={() => setTab("orders")}
@@ -354,6 +433,16 @@ export function AdminDashboardClient({
         >
           <Box className="h-4 w-4" />
           Galeri Model ({models.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("users")}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+            tab === "users" ? "bg-surface text-ink shadow-sm" : "text-muted"
+          }`}
+        >
+          <Users className="h-4 w-4" />
+          Pengguna &amp; Kreator ({usersList.length})
         </button>
       </div>
 
@@ -930,6 +1019,209 @@ export function AdminDashboardClient({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {tab === "users" && (
+        <div className="space-y-8">
+          {userFeedback && (
+            <p className="rounded-2xl border border-sage/30 bg-sage/10 px-4 py-3 text-sm font-semibold text-sage">
+              {userFeedback}
+            </p>
+          )}
+
+          {/* Creator / Artisan Applications */}
+          <section className="rounded-3xl border border-line bg-surface p-6 space-y-4 pedestal-shadow">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-ink">
+                  Pengajuan Kreator &amp; Perajin ({applications.length})
+                </h2>
+                <p className="text-xs text-muted">
+                  Setujui sebagai Kreator Digital (3D/Desain) atau Perajin DIY (Kriya fisik).
+                  Akun pelanggan dengan email yang sama akan otomatis di-upgrade.
+                </p>
+              </div>
+            </div>
+
+            {applications.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
+                Belum ada pengajuan kreator atau perajin baru.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {applications.map((app) => (
+                  <div
+                    key={app.id}
+                    className="rounded-2xl border border-line bg-canvas p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-ink">{app.studioName}</span>
+                        <span className="rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                          {app.category}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            app.status === "approved"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : app.status === "rejected"
+                                ? "bg-rose-100 text-rose-800"
+                                : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {app.status === "approved"
+                            ? "Disetujui"
+                            : app.status === "rejected"
+                              ? "Ditolak"
+                              : "Menunggu Review"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted">
+                        {app.contactName} • {app.email} • {app.phone} • {app.city}
+                      </p>
+                      <p className="text-xs text-ink/80">{app.bio}</p>
+                    </div>
+
+                    {app.status === "pending" && (
+                      <div className="flex flex-wrap gap-2 shrink-0">
+                        <button
+                          type="button"
+                          disabled={reviewingAppId === app.id}
+                          onClick={() =>
+                            void handleReviewApplication(app.id, "approved", "digital_creator")
+                          }
+                          className="rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-surface hover:opacity-90 disabled:opacity-60"
+                        >
+                          Setujui Kreator 3D
+                        </button>
+                        <button
+                          type="button"
+                          disabled={reviewingAppId === app.id}
+                          onClick={() =>
+                            void handleReviewApplication(app.id, "approved", "artisan")
+                          }
+                          className="rounded-full bg-sage px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                        >
+                          Setujui Perajin DIY
+                        </button>
+                        <button
+                          type="button"
+                          disabled={reviewingAppId === app.id}
+                          onClick={() =>
+                            void handleReviewApplication(app.id, "rejected")
+                          }
+                          className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                        >
+                          Tolak
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Users Table */}
+          <section className="rounded-3xl border border-line bg-surface p-6 space-y-4 pedestal-shadow">
+            <h2 className="font-display text-2xl font-semibold text-ink">
+              Daftar Pengguna Terdaftar ({usersList.length})
+            </h2>
+
+            <div className="divide-y divide-line">
+              {usersList.map((u) => {
+                const isSelf = u.id === adminUser.id;
+                return (
+                  <div
+                    key={u.id}
+                    className="py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-ink">{u.name}</span>
+                        {!u.isActive && (
+                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                            Nonaktif
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted">
+                        {u.email} {u.phone ? `• ${u.phone}` : ""} • Gabung{" "}
+                        {formatDateId(u.createdAt)}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        disabled={isSelf || updatingUserId === u.id}
+                        value={
+                          u.role === "creator"
+                            ? `creator:${u.creatorType ?? "artisan"}`
+                            : u.role
+                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === "creator:digital_creator") {
+                            void handleUpdateUserRole(
+                              u.id,
+                              "creator",
+                              "digital_creator",
+                              u.isActive
+                            );
+                          } else if (val === "creator:artisan") {
+                            void handleUpdateUserRole(
+                              u.id,
+                              "creator",
+                              "artisan",
+                              u.isActive
+                            );
+                          } else {
+                            void handleUpdateUserRole(
+                              u.id,
+                              val as UserRole,
+                              null,
+                              u.isActive
+                            );
+                          }
+                        }}
+                        className="rounded-xl border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-ink disabled:opacity-60"
+                      >
+                        <option value="customer">Pelanggan</option>
+                        <option value="creator:digital_creator">
+                          Kreator Digital (3D/Desain)
+                        </option>
+                        <option value="creator:artisan">Perajin (Kriya/DIY)</option>
+                        <option value="admin">Admin Studio</option>
+                      </select>
+
+                      {!isSelf && (
+                        <button
+                          type="button"
+                          disabled={updatingUserId === u.id}
+                          onClick={() =>
+                            void handleUpdateUserRole(
+                              u.id,
+                              u.role,
+                              u.creatorType,
+                              !u.isActive
+                            )
+                          }
+                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            u.isActive
+                              ? "border-line bg-canvas text-rose-600 hover:bg-rose-50"
+                              : "border-sage/30 bg-sage/10 text-sage"
+                          }`}
+                        >
+                          {u.isActive ? "Nonaktifkan" : "Aktifkan"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
       )}
     </div>

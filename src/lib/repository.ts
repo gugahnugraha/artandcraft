@@ -24,8 +24,11 @@ import {
 } from "./pricing";
 import { resolvePublicFileUrl } from "./storage";
 import type {
+  AdminUserListDTO,
   AssetKind,
   CatalogModelDTO,
+  CreatorApplicationDTO,
+  CreatorType,
   FigurineStyle,
   FinishingOption,
   MaterialOption,
@@ -51,6 +54,8 @@ interface StoredUser {
   phone: string | null;
   passwordHash: string;
   role: UserRole;
+  creatorType: CreatorType | null;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -77,6 +82,7 @@ interface LocalStoreData {
   models: CatalogModelDTO[];
   orders: StoredOrder[];
   assets: StoredAsset[];
+  creatorApplications?: CreatorApplicationDTO[];
   historyCounter: number;
 }
 
@@ -108,6 +114,8 @@ async function readLocalStore(): Promise<LocalStoreData> {
           phone: "081234567890",
           passwordHash,
           role: "admin",
+          creatorType: null,
+          isActive: true,
           createdAt: now,
           updatedAt: now,
         },
@@ -305,6 +313,8 @@ export async function findUserByEmail(
       name: u.name,
       phone: u.phone,
       role: u.role,
+      creatorType: (u.creatorType as CreatorType | null) ?? null,
+      isActive: u.isActive,
       passwordHash: u.passwordHash,
     };
   }
@@ -318,6 +328,8 @@ export async function findUserByEmail(
     name: u.name,
     phone: u.phone,
     role: u.role,
+    creatorType: u.creatorType ?? null,
+    isActive: u.isActive ?? true,
     passwordHash: u.passwordHash,
   };
 }
@@ -346,6 +358,8 @@ export async function createUser(input: {
       phone: input.phone?.trim() || null,
       passwordHash,
       role: "customer",
+      creatorType: null,
+      isActive: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -355,6 +369,8 @@ export async function createUser(input: {
       name: input.name.trim(),
       phone: input.phone?.trim() || null,
       role: "customer",
+      creatorType: null,
+      isActive: true,
     };
   }
 
@@ -366,6 +382,8 @@ export async function createUser(input: {
     phone: input.phone?.trim() || null,
     passwordHash,
     role: "customer",
+    creatorType: null,
+    isActive: true,
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
   });
@@ -377,6 +395,171 @@ export async function createUser(input: {
     name: input.name.trim(),
     phone: input.phone?.trim() || null,
     role: "customer",
+    creatorType: null,
+    isActive: true,
+  };
+}
+
+export async function findUserById(id: string): Promise<PublicUserDTO | null> {
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const rows = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    if (rows.length === 0) return null;
+    const u = rows[0];
+    return {
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      phone: u.phone,
+      role: u.role,
+      creatorType: (u.creatorType as CreatorType | null) ?? null,
+      isActive: u.isActive,
+    };
+  }
+
+  const store = await readLocalStore();
+  const u = store.users.find((x) => x.id === id);
+  if (!u) return null;
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    phone: u.phone,
+    role: u.role,
+    creatorType: u.creatorType ?? null,
+    isActive: u.isActive ?? true,
+  };
+}
+
+export async function updateUserProfile(
+  id: string,
+  input: { name: string; phone?: string | null }
+): Promise<PublicUserDTO | null> {
+  const now = new Date();
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const [u] = await db
+      .update(users)
+      .set({
+        name: input.name.trim(),
+        phone: input.phone !== undefined ? input.phone?.trim() || null : undefined,
+        updatedAt: now,
+      })
+      .where(eq(users.id, id))
+      .returning();
+    if (!u) return null;
+    return {
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      phone: u.phone,
+      role: u.role,
+      creatorType: (u.creatorType as CreatorType | null) ?? null,
+      isActive: u.isActive,
+    };
+  }
+
+  const store = await readLocalStore();
+  const u = store.users.find((x) => x.id === id);
+  if (!u) return null;
+  u.name = input.name.trim();
+  if (input.phone !== undefined) u.phone = input.phone?.trim() || null;
+  u.updatedAt = now.toISOString();
+  await writeLocalStore(store);
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    phone: u.phone,
+    role: u.role,
+    creatorType: u.creatorType ?? null,
+    isActive: u.isActive ?? true,
+  };
+}
+
+export async function listUsers(): Promise<AdminUserListDTO[]> {
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const rows = await db.select().from(users).orderBy(desc(users.createdAt));
+    return rows.map((u) => ({
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      phone: u.phone,
+      role: u.role,
+      creatorType: (u.creatorType as CreatorType | null) ?? null,
+      isActive: u.isActive,
+      createdAt: u.createdAt.toISOString(),
+    }));
+  }
+
+  const store = await readLocalStore();
+  return store.users.map((u) => ({
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    phone: u.phone,
+    role: u.role,
+    creatorType: u.creatorType ?? null,
+    isActive: u.isActive ?? true,
+    createdAt: u.createdAt,
+  }));
+}
+
+export async function adminUpdateUser(
+  id: string,
+  input: {
+    role: UserRole;
+    creatorType?: CreatorType | null;
+    isActive: boolean;
+  }
+): Promise<AdminUserListDTO | null> {
+  const now = new Date();
+  const nextCreatorType =
+    input.role === "creator" ? input.creatorType ?? "artisan" : null;
+
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const [u] = await db
+      .update(users)
+      .set({
+        role: input.role,
+        creatorType: nextCreatorType,
+        isActive: input.isActive,
+        updatedAt: now,
+      })
+      .where(eq(users.id, id))
+      .returning();
+    if (!u) return null;
+    return {
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      phone: u.phone,
+      role: u.role,
+      creatorType: (u.creatorType as CreatorType | null) ?? null,
+      isActive: u.isActive,
+      createdAt: u.createdAt.toISOString(),
+    };
+  }
+
+  const store = await readLocalStore();
+  const u = store.users.find((x) => x.id === id);
+  if (!u) return null;
+  u.role = input.role;
+  u.creatorType = nextCreatorType;
+  u.isActive = input.isActive;
+  u.updatedAt = now.toISOString();
+  await writeLocalStore(store);
+  return {
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    phone: u.phone,
+    role: u.role,
+    creatorType: u.creatorType,
+    isActive: u.isActive,
+    createdAt: u.createdAt,
   };
 }
 
@@ -1477,7 +1660,7 @@ export async function createCreatorApplication(input: {
     };
   }
 
-  return {
+  const app: CreatorApplicationDTO = {
     id,
     studioName: input.studioName,
     contactName: input.contactName,
@@ -1490,4 +1673,93 @@ export async function createCreatorApplication(input: {
     status: "pending",
     createdAt: now.toISOString(),
   };
+
+  const store = await readLocalStore();
+  if (!store.creatorApplications) store.creatorApplications = [];
+  store.creatorApplications.unshift(app);
+  await writeLocalStore(store);
+  return app;
+}
+
+export async function listCreatorApplications(): Promise<CreatorApplicationDTO[]> {
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(creatorApplications)
+      .orderBy(desc(creatorApplications.createdAt));
+    return rows.map((r) => ({
+      ...r,
+      status: (r.status as "pending" | "approved" | "rejected") ?? "pending",
+      createdAt: r.createdAt.toISOString(),
+    }));
+  }
+
+  const store = await readLocalStore();
+  return store.creatorApplications ?? [];
+}
+
+export async function reviewCreatorApplication(
+  id: string,
+  input: { status: "approved" | "rejected"; creatorType: CreatorType }
+): Promise<{ application: CreatorApplicationDTO; promotedUser: boolean } | null> {
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const [updated] = await db
+      .update(creatorApplications)
+      .set({ status: input.status })
+      .where(eq(creatorApplications.id, id))
+      .returning();
+    if (!updated) return null;
+
+    let promotedUser = false;
+    if (input.status === "approved") {
+      const matched = await db
+        .select({ id: users.id, role: users.role })
+        .from(users)
+        .where(eq(users.email, updated.email.toLowerCase()))
+        .limit(1);
+      if (matched.length > 0 && matched[0].role === "customer") {
+        await db
+          .update(users)
+          .set({
+            role: "creator",
+            creatorType: input.creatorType,
+            updatedAt: new Date(),
+          })
+          .where(eq(users.id, matched[0].id));
+        promotedUser = true;
+      }
+    }
+
+    return {
+      application: {
+        ...updated,
+        status: updated.status as "pending" | "approved" | "rejected",
+        createdAt: updated.createdAt.toISOString(),
+      },
+      promotedUser,
+    };
+  }
+
+  const store = await readLocalStore();
+  const list = store.creatorApplications ?? [];
+  const found = list.find((a) => a.id === id);
+  if (!found) return null;
+
+  found.status = input.status;
+  let promotedUser = false;
+  if (input.status === "approved") {
+    const u = store.users.find(
+      (x) => x.email.toLowerCase() === found.email.toLowerCase()
+    );
+    if (u && u.role === "customer") {
+      u.role = "creator";
+      u.creatorType = input.creatorType;
+      u.updatedAt = new Date().toISOString();
+      promotedUser = true;
+    }
+  }
+  await writeLocalStore(store);
+  return { application: found, promotedUser };
 }

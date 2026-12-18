@@ -11,7 +11,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export const userRoleEnum = pgEnum("user_role", ["customer", "admin"]);
+export const userRoleEnum = pgEnum("user_role", ["customer", "creator", "admin"]);
 
 export const orderStatusEnum = pgEnum("order_status", [
   "pending_payment",
@@ -53,6 +53,8 @@ export const users = pgTable(
     phone: text("phone"),
     passwordHash: text("password_hash").notNull(),
     role: userRoleEnum("role").notNull().default("customer"),
+    creatorType: text("creator_type"), // "digital_creator" | "artisan" | null
+    isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

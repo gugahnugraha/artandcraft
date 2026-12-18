@@ -1,4 +1,5 @@
-export type UserRole = "customer" | "admin";
+export type UserRole = "customer" | "creator" | "admin";
+export type CreatorType = "digital_creator" | "artisan";
 
 export type OrderStatus =
   | "pending_payment"
@@ -172,6 +173,26 @@ export interface PublicUserDTO {
   name: string;
   phone: string | null;
   role: UserRole;
+  creatorType: CreatorType | null;
+  isActive: boolean;
+}
+
+export interface AdminUserListDTO extends PublicUserDTO {
+  createdAt: string;
+}
+
+export interface CreatorApplicationDTO {
+  id: string;
+  studioName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  city: string;
+  category: string;
+  portfolioUrl: string | null;
+  bio: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
 }
 
 export interface PaymentInstructions {

@@ -35,12 +35,21 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!user.isActive) {
+      return NextResponse.json(
+        { error: "Akun Anda sedang dinonaktifkan. Hubungi admin artandcraft." },
+        { status: 403 }
+      );
+    }
+
     const publicUser = {
       id: user.id,
       email: user.email,
       name: user.name,
       phone: user.phone,
       role: user.role,
+      creatorType: user.creatorType,
+      isActive: user.isActive,
     };
     const token = await signSessionToken(publicUser);
 

@@ -33,6 +33,8 @@ export async function signSessionToken(user: PublicUserDTO): Promise<string> {
     name: user.name,
     phone: user.phone,
     role: user.role,
+    creatorType: user.creatorType,
+    isActive: user.isActive,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
@@ -47,12 +49,24 @@ export async function verifySessionToken(token: string): Promise<PublicUserDTO |
     if (!payload.sub || typeof payload.email !== "string" || typeof payload.role !== "string") {
       return null;
     }
+    const role =
+      payload.role === "admin"
+        ? "admin"
+        : payload.role === "creator"
+          ? "creator"
+          : "customer";
+    const creatorType =
+      payload.creatorType === "digital_creator" || payload.creatorType === "artisan"
+        ? payload.creatorType
+        : null;
     return {
       id: payload.sub,
       email: payload.email,
       name: typeof payload.name === "string" ? payload.name : payload.email,
       phone: typeof payload.phone === "string" ? payload.phone : null,
-      role: payload.role === "admin" ? "admin" : "customer",
+      role,
+      creatorType,
+      isActive: payload.isActive === false ? false : true,
     };
   } catch {
     return null;
