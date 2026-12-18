@@ -1,24 +1,23 @@
 import { CustomFigurineClient } from "@/components/CustomFigurineClient";
+import { Badge } from "@/components/ui/Badge";
 
 export const metadata = {
-  title: "Custom Figurine dari Foto",
+  title: "Custom Studio — Pesan Figurine dari Foto",
   description:
-    "Upload foto personal Anda dan kami ubah menjadi figurine 3D eksklusif siap pajang.",
+    "Upload foto personal Anda dan kami ubah menjadi figurine 3D eksklusif lengkap dengan tahap approval preview.",
 };
 
 export default function CustomPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <div className="mb-8 max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-          Layanan Unggulan
-        </p>
-        <h1 className="mt-1 font-display text-4xl font-semibold text-ink">
-          Ubah Foto Personal Jadi Figurine 3D
+      <div className="mb-10 max-w-2xl space-y-2">
+        <Badge variant="accent">Custom Studio</Badge>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          Ubah Foto Personal Jadi Karya 3D
         </h1>
-        <p className="mt-2 text-sm text-muted sm:text-base">
-          Cukup unggah foto Anda, pilih gaya dan finishing, lalu kami pahat menjadi
-          model 3D dan cetak dengan detail tinggi di studio artandcraft.
+        <p className="text-sm leading-relaxed text-muted sm:text-base">
+          Unggah foto referensi Anda, pilih gaya dan finishing, lalu tinjau preview
+          desain 3D dari studio kami sebelum dicetak dan dikirim ke alamat Anda.
         </p>
       </div>
 

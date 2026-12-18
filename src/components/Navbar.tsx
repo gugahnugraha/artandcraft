@@ -3,20 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
-import { Box, Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, Sparkles, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 
 const NAV_LINKS = [
-  { href: "/gallery", label: "Galeri Model" },
-  { href: "/custom", label: "Custom dari Foto" },
+  { href: "/gallery", label: "Katalog Karya" },
+  { href: "/custom", label: "Custom Studio" },
   { href: "/orders", label: "Lacak Pesanan" },
-  { href: "/admin", label: "Admin" },
+  { href: "/admin", label: "Studio Admin" },
 ];
 
 function DesktopNavLinks() {
   const pathname = usePathname();
   return (
-    <nav className="hidden md:flex items-center gap-1">
+    <nav className="hidden md:flex items-center gap-1 rounded-full border border-line/80 bg-surface/80 p-1 backdrop-blur-sm">
       {NAV_LINKS.map((link) => {
         const active =
           pathname === link.href || pathname.startsWith(link.href + "/");
@@ -24,9 +24,9 @@ function DesktopNavLinks() {
           <Link
             key={link.href}
             href={link.href}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
               active
-                ? "bg-sand text-ink"
+                ? "bg-ink text-surface shadow-xs"
                 : "text-muted hover:text-ink hover:bg-sand/60"
             }`}
           >
@@ -40,12 +40,12 @@ function DesktopNavLinks() {
 
 function DesktopNavLinksFallback() {
   return (
-    <nav className="hidden md:flex items-center gap-1">
+    <nav className="hidden md:flex items-center gap-1 rounded-full border border-line/80 bg-surface/80 p-1">
       {NAV_LINKS.map((link) => (
         <Link
           key={link.href}
           href={link.href}
-          className="rounded-full px-4 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-sand/60 transition-colors"
+          className="rounded-full px-4 py-1.5 text-sm font-medium text-muted hover:text-ink hover:bg-sand/60 transition-colors"
         >
           {link.label}
         </Link>
@@ -66,8 +66,8 @@ function MobileNavLinks({ onNavigate }: { onNavigate: () => void }) {
             key={link.href}
             href={link.href}
             onClick={onNavigate}
-            className={`block rounded-xl px-3 py-2.5 text-sm font-medium ${
-              active ? "bg-sand text-ink" : "text-muted hover:bg-sand/50 hover:text-ink"
+            className={`block rounded-2xl px-3.5 py-2.5 text-sm font-medium ${
+              active ? "bg-ink text-surface" : "text-muted hover:bg-sand/50 hover:text-ink"
             }`}
           >
             {link.label}
@@ -83,21 +83,21 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-[70px] max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-ink hover:opacity-85 transition-opacity"
+          className="flex items-center gap-3 text-ink hover:opacity-90 transition-opacity"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-surface shadow-sm">
-            <Box className="h-5 w-5" strokeWidth={2.2} />
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-surface shadow-sm font-display text-lg font-bold">
+            a&amp;c
           </span>
           <div className="leading-none">
             <span className="font-display text-xl font-semibold tracking-tight block">
               artandcraft
             </span>
-            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
-              3D Print Studio
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
+              Artisan &amp; 3D Studio
             </span>
           </div>
         </Link>
@@ -123,9 +123,10 @@ export function Navbar() {
 
           <Link
             href="/custom"
-            className="hidden sm:inline-flex items-center rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dark transition-colors shadow-sm"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dark transition-colors shadow-sm"
           >
-            Upload Foto
+            <Sparkles className="h-3.5 w-3.5" />
+            Buat Custom
           </Link>
 
           <button
@@ -140,16 +141,16 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden border-t border-line bg-surface px-4 py-3 space-y-1">
+        <div className="md:hidden border-t border-line bg-surface px-4 py-3 space-y-1.5">
           <Suspense fallback={null}>
             <MobileNavLinks onNavigate={() => setMenuOpen(false)} />
           </Suspense>
           <Link
             href="/custom"
             onClick={() => setMenuOpen(false)}
-            className="mt-2 block rounded-xl bg-accent px-3 py-2.5 text-center text-sm font-semibold text-white"
+            className="mt-2 block rounded-2xl bg-accent px-3.5 py-2.5 text-center text-sm font-semibold text-white"
           >
-            Upload Foto Jadi Figurine
+            Buat Karya Custom dari Foto
           </Link>
         </div>
       )}

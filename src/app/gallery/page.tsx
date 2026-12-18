@@ -1,12 +1,14 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { Camera } from "lucide-react";
 import { listCatalogModels } from "@/lib/repository";
 import { GalleryClient } from "@/components/GalleryClient";
+import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
 
 export const metadata = {
-  title: "Galeri Model 3D Siap Cetak",
-  description: "Pilih koleksi model 3D figurine, miniatur, dekorasi, dan hadiah siap cetak.",
+  title: "Katalog Karya & Model 3D",
+  description:
+    "Jelajahi katalog karya seni DIY, dekorasi rumah, miniatur, dan figurine siap produksi di artandcraft.id.",
 };
 
 async function GalleryLoader() {
@@ -17,27 +19,23 @@ async function GalleryLoader() {
 export default function GalleryPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-            Katalog Studio
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-semibold text-ink">
-            Galeri Model Siap Cetak
+      <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2 max-w-xl">
+          <Badge variant="accent">Marketplace &amp; Katalog Studio</Badge>
+          <h1 className="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+            Katalog Karya Siap Produksi
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">
-            Pilih model favorit Anda, sesuaikan ukuran, material Resin/PLA+, serta
-            opsi finishing. Kami cetak sesuai pesanan Anda.
+          <p className="text-sm leading-relaxed text-muted sm:text-base">
+            Pilih karya pilihan Anda, sesuaikan dimensi, material, serta sentuhan
+            finishing. Saat ini didukung produksi cetak 3D studio, dengan kategori
+            perajin DIY lainnya segera hadir.
           </p>
         </div>
 
-        <Link
-          href="/custom"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent-dark transition-colors shrink-0"
-        >
+        <ButtonLink href="/custom" size="lg" variant="primary" className="shrink-0">
           <Camera className="h-4 w-4" />
-          Punya Foto Sendiri?
-        </Link>
+          Buat Custom dari Foto
+        </ButtonLink>
       </div>
 
       <Suspense
@@ -46,7 +44,7 @@ export default function GalleryPage() {
             {[0, 1, 2, 3, 4, 5].map((n) => (
               <div
                 key={n}
-                className="h-80 rounded-3xl border border-line bg-sand/60 animate-pulse"
+                className="h-88 rounded-[26px] border border-line bg-sand/60 animate-pulse"
               />
             ))}
           </div>

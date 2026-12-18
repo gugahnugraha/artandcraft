@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f7f5f0;
-  --surface: #fffdf9;
-  --sand: #ece6da;
-  --ink: #1c1917;
-  --muted: #655d56;
-  --accent: #c2593a;
-  --accent-dark: #9e4328;
-  --sage: #2d6a4f;
-  --line: #e2dacb;
+  --canvas: #faf8f5;
+  --surface: #ffffff;
+  --sand: #efeae1;
+  --ink: #141413;
+  --muted: #68625b;
+  --accent: #c85334;
+  --accent-dark: #a64024;
+  --sage: #245945;
+  --line: #e7e1d6;
 }
 
 @theme inline {
@@ -35,17 +35,21 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle architectural dot grid for studio workshop feel */
+/* Subtle artisan workshop grid */
 .studio-grid {
-  background-image: radial-gradient(rgba(28, 25, 23, 0.09) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image:
+    radial-gradient(circle at 80% 10%, rgba(200, 83, 52, 0.08), transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(36, 89, 69, 0.07), transparent 40%),
+    radial-gradient(rgba(20, 20, 19, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
-/* Pedestal shadow for figurine previews */
+/* Soft elevated gallery card shadow */
 .pedestal-shadow {
   box-shadow:
-    0 1px 2px rgba(28, 25, 23, 0.04),
-    0 12px 32px -12px rgba(28, 25, 23, 0.14);
+    0 1px 2px rgba(20, 20, 19, 0.03),
+    0 14px 34px -14px rgba(20, 20, 19, 0.12);
 }

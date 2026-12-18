@@ -1,57 +1,71 @@
 import Link from "next/link";
-import { Box } from "lucide-react";
 
 export function Footer() {
   return (
     <footer className="border-t border-line bg-ink text-surface/90">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
-        <div className="md:col-span-2 space-y-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">
-              <Box className="h-5 w-5" />
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-12">
+        <div className="md:col-span-5 space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-white font-display text-lg font-bold">
+              a&amp;c
             </span>
-            <span className="font-display text-2xl font-semibold tracking-tight text-white">
-              artandcraft
-            </span>
+            <div>
+              <span className="font-display text-2xl font-semibold tracking-tight text-white block leading-none">
+                artandcraft
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-surface/55">
+                DIY Craft Marketplace &amp; Studio
+              </span>
+            </div>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-surface/70">
-            Studio cetak 3D kreatif berbasis di Indonesia. Mengubah foto momen
-            personal menjadi figurine fisik maupun mencetak model pilihan dengan
-            standar Resin HD 8K dan PLA+ berkualitas tinggi.
+            Rumah kurasi bagi para perajin, kreator DIY, dan pecinta karya seni fisik
+            di Indonesia. Dimulai dengan layanan unggulan Cetak 3D &amp; Custom
+            Figurine, berkembang menuju marketplace kolaboratif lintas medium.
           </p>
           <p className="text-xs text-surface/50">
-            Domain resmi: <span className="text-surface/80 font-medium">artandcraft.id</span>
+            Platform resmi: <span className="text-surface/85 font-semibold">artandcraft.id</span>
           </p>
         </div>
 
-        <div className="space-y-3 text-sm">
-          <h3 className="font-semibold text-white">Layanan</h3>
+        <div className="md:col-span-2 space-y-3 text-sm">
+          <h3 className="font-semibold text-white">Jelajahi</h3>
           <ul className="space-y-2 text-surface/70">
             <li>
-              <Link href="/custom" className="hover:text-white transition-colors">
-                Custom Figurine dari Foto
+              <Link href="/gallery" className="hover:text-white transition-colors">
+                Katalog Karya
               </Link>
             </li>
             <li>
-              <Link href="/gallery" className="hover:text-white transition-colors">
-                Galeri Model Siap Cetak
+              <Link href="/custom" className="hover:text-white transition-colors">
+                Custom Figurine
               </Link>
             </li>
             <li>
               <Link href="/orders" className="hover:text-white transition-colors">
-                Lacak Status Pesanan
+                Lacak Pesanan
               </Link>
             </li>
             <li>
               <Link href="/checkout" className="hover:text-white transition-colors">
-                Keranjang &amp; Checkout
+                Keranjang
               </Link>
             </li>
           </ul>
         </div>
 
-        <div className="space-y-3 text-sm">
-          <h3 className="font-semibold text-white">Platform &amp; Akun</h3>
+        <div className="md:col-span-3 space-y-3 text-sm">
+          <h3 className="font-semibold text-white">Kategori &amp; Ekosistem</h3>
+          <ul className="space-y-2 text-surface/70">
+            <li>Cetak 3D &amp; Custom Figurine (Aktif)</li>
+            <li className="text-surface/45">Keramik &amp; Dekorasi Kayu (Segera)</li>
+            <li className="text-surface/45">Resin Art &amp; Diorama (Segera)</li>
+            <li className="text-surface/45">Lapak Perajin Lokal (Segera)</li>
+          </ul>
+        </div>
+
+        <div className="md:col-span-2 space-y-3 text-sm">
+          <h3 className="font-semibold text-white">Studio</h3>
           <ul className="space-y-2 text-surface/70">
             <li>
               <Link href="/login" className="hover:text-white transition-colors">
@@ -60,7 +74,7 @@ export function Footer() {
             </li>
             <li>
               <Link href="/admin" className="hover:text-white transition-colors">
-                Dashboard Studio Admin
+                Dashboard Admin
               </Link>
             </li>
             <li>
@@ -79,8 +93,8 @@ export function Footer() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-surface/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>© 2026 artandcraft.id — Seluruh hak cipta dilindungi.</span>
-          <span>Siap Web &amp; Ekspansi Aplikasi Android / iOS (API-first)</span>
+          <span>© 2026 artandcraft.id — Dibangun untuk para kreator &amp; perajin Indonesia.</span>
+          <span>Web Platform • Siap Ekspansi Android &amp; iOS</span>
         </div>
       </div>
     </footer>

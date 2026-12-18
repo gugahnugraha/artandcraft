@@ -19,11 +19,11 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: {
-    default: "artandcraft — Jasa Cetak 3D & Custom Figurine dari Foto",
+    default: "artandcraft — Marketplace Karya Seni DIY & Studio Cetak 3D",
     template: "%s | artandcraft.id",
   },
   description:
-    "Ubah foto personal Anda menjadi figurine 3D eksklusif atau pilih model siap cetak dari galeri artandcraft.id. Cetak Resin HD & PLA+, finishing rapi, kirim seluruh Indonesia.",
+    "Platform marketplace kurasi karya seni DIY, kerajinan perajin lokal, dan studio cetak 3D custom dari foto di artandcraft.id.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://artandcraft.id"),
 };
 
