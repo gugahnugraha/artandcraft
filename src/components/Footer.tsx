@@ -23,9 +23,6 @@ export function Footer() {
             nyata. Marketplace kurasi seni DIY, dekorasi estetik, dan custom
             figurine di Indonesia.
           </p>
-          <p className="text-xs text-surface/50">
-            Platform resmi: <span className="text-surface/85 font-semibold">artandcraft.id</span>
-          </p>
         </div>
 
         <div className="md:col-span-2 space-y-3 text-sm">
@@ -82,16 +79,6 @@ export function Footer() {
                 Dashboard Admin
               </Link>
             </li>
-            <li>
-              <a
-                href="/api/health"
-                className="hover:text-white transition-colors"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Status API
-              </a>
-            </li>
           </ul>
         </div>
       </div>
@@ -99,7 +86,7 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-surface/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>© 2026 artandcraft.id — Dibangun untuk para kreator &amp; perajin Indonesia.</span>
-          <span>Web Platform • Siap Ekspansi Android &amp; iOS</span>
+          <span>Karya Kurasi &amp; Custom Studio Indonesia</span>
         </div>
       </div>
     </footer>

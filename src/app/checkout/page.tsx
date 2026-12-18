@@ -515,7 +515,7 @@ export default function CheckoutPage() {
             </button>
 
             <p className="text-center text-xs text-muted">
-              Total tagihan divalidasi ulang otomatis di server artandcraft.id.
+              Harga dan ongkos kirim terhitung transparan sebelum pembayaran.
             </p>
           </div>
         </div>

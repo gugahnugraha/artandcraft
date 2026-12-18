@@ -6,9 +6,7 @@ import {
   Box,
   CheckCircle2,
   ClipboardList,
-  Database,
   ExternalLink,
-  HardDrive,
   Loader2,
   LogOut,
   Plus,
@@ -49,8 +47,6 @@ export function AdminDashboardClient({
   adminUser,
   initialOrders,
   initialModels,
-  dataSourceMode,
-  storageDriver,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [tab, setTab] = useState<"orders" | "models">("orders");
@@ -296,18 +292,9 @@ export function AdminDashboardClient({
           <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
             Halo, {adminUser.name}
           </h1>
-          <div className="mt-2 flex flex-wrap gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 font-medium text-ink">
-              <Database className="h-3.5 w-3.5 text-sage" />
-              Metadata:{" "}
-              <strong>{dataSourceMode === "neon" ? "Neon Postgres" : "Local Dev JSON"}</strong>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 font-medium text-ink">
-              <HardDrive className="h-3.5 w-3.5 text-accent" />
-              Object Storage:{" "}
-              <strong>{storageDriver === "s3" ? "S3 / Cloudflare R2" : "Local Dev Disk"}</strong>
-            </span>
-          </div>
+          <p className="mt-1 text-sm text-muted">
+            Kelola pesanan masuk, preview 3D pelanggan, dan katalog karya studio.
+          </p>
         </div>
 
         <button

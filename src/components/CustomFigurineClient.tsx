@@ -100,7 +100,7 @@ export function CustomFigurineClient() {
           body: file,
         });
         if (!putRes.ok) {
-          throw new Error("Gagal mengunggah foto ke Object Storage.");
+          throw new Error("Gagal mengunggah foto. Silakan coba lagi.");
         }
         return {
           objectKey: presign.objectKey,
@@ -240,7 +240,7 @@ export function CustomFigurineClient() {
               <>
                 <Loader2 className="h-9 w-9 animate-spin text-accent" />
                 <p className="mt-3 text-sm font-semibold text-ink">
-                  Mengunggah foto ke Object Storage...
+                  Mengunggah foto referensi...
                 </p>
               </>
             ) : (
@@ -298,8 +298,9 @@ export function CustomFigurineClient() {
           <div className="flex items-start gap-2.5 rounded-2xl bg-sand/60 p-3.5 text-xs text-muted">
             <ShieldCheck className="h-4 w-4 shrink-0 text-sage mt-0.5" />
             <p>
-              Foto personal Anda disimpan secara privat di Object Storage khusus
-              untuk keperluan modeling 3D dan tidak akan dipublikasikan tanpa izin.
+              Foto personal Anda disimpan secara aman dan privat khusus untuk
+              keperluan pembuatan desain 3D dan tidak akan dipublikasikan tanpa
+              izin.
             </p>
           </div>
         </section>
