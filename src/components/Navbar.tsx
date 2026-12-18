@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Menu, ShoppingBag, Sparkles, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/gallery", label: "Katalog Karya" },
   { href: "/custom", label: "Custom Studio" },
+  { href: "/creators", label: "Kreator" },
   { href: "/orders", label: "Lacak Pesanan" },
-  { href: "/admin", label: "Studio Admin" },
+  { href: "/admin", label: "Admin" },
 ];
 
 function DesktopNavLinks() {
@@ -107,6 +109,8 @@ export function Navbar() {
         </Suspense>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
+
           <Link
             href="/checkout"
             className="relative inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-semibold text-ink hover:border-ink/30 transition-colors"

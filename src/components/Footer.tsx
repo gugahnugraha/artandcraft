@@ -42,6 +42,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/creators" className="hover:text-white transition-colors">
+                Kreator &amp; Gabung Perajin
+              </Link>
+            </li>
+            <li>
               <Link href="/orders" className="hover:text-white transition-colors">
                 Lacak Pesanan
               </Link>

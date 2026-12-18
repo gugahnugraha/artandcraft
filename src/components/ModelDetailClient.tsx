@@ -28,6 +28,7 @@ import type {
   SizeOption,
 } from "@/lib/types";
 import { ModelArtwork } from "./ModelArtwork";
+import { ScaleComparison } from "./ScaleComparison";
 
 export function ModelDetailClient({ model }: { model: CatalogModelDTO }) {
   const router = useRouter();
@@ -126,9 +127,17 @@ export function ModelDetailClient({ model }: { model: CatalogModelDTO }) {
         {/* Configurator */}
         <div className="lg:col-span-6 space-y-6">
           <div>
-            <span className="inline-block rounded-full bg-sand px-3 py-1 text-xs font-semibold text-ink">
-              {model.category}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-block rounded-full bg-sand px-3 py-1 text-xs font-semibold text-ink">
+                {model.category}
+              </span>
+              <Link
+                href="/creators/artandcraft-studio"
+                className="inline-block rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted hover:text-accent hover:border-accent/40 transition-colors"
+              >
+                Oleh artandcraft Studio →
+              </Link>
+            </div>
             <h1 className="mt-3 font-display text-3xl font-semibold text-ink sm:text-4xl">
               {model.title}
             </h1>
@@ -169,6 +178,10 @@ export function ModelDetailClient({ model }: { model: CatalogModelDTO }) {
                 );
               })}
             </div>
+            <ScaleComparison
+              selectedSize={sizeOption}
+              accentColor={model.accentColor}
+            />
           </div>
 
           {/* Material */}

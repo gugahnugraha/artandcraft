@@ -12,6 +12,18 @@
   --line: #e2e6ef;
 }
 
+html.dark {
+  --canvas: #0b0d13;
+  --surface: #131722;
+  --sand: #1c2232;
+  --ink: #f3f5fa;
+  --muted: #9aa3b5;
+  --accent: #f05a43;
+  --accent-dark: #d9462f;
+  --sage: #2dd4bf;
+  --line: #252d40;
+}
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -36,6 +48,7 @@ body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Contemporary studio mesh + micro-grid */
@@ -48,6 +61,14 @@ body {
   background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
 }
 
+html.dark .studio-grid {
+  background-image:
+    radial-gradient(circle at 85% 12%, rgba(240, 90, 67, 0.16), transparent 45%),
+    radial-gradient(circle at 52% 0%, rgba(99, 102, 241, 0.16), transparent 42%),
+    radial-gradient(circle at 10% 88%, rgba(45, 212, 191, 0.11), transparent 42%),
+    radial-gradient(rgba(243, 245, 250, 0.065) 1px, transparent 1px);
+}
+
 /* Modern crisp elevation */
 .pedestal-shadow {
   box-shadow:
@@ -55,9 +76,22 @@ body {
     0 16px 36px -14px rgba(15, 17, 23, 0.11);
 }
 
+html.dark .pedestal-shadow {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 18px 40px -14px rgba(0, 0, 0, 0.55);
+}
+
 /* Vibrant gradient text for hero accent */
 .craft-gradient-text {
   background: linear-gradient(135deg, #e14832 0%, #db2777 50%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .craft-gradient-text {
+  background: linear-gradient(135deg, #ff7861 0%, #f472b6 50%, #818cf8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

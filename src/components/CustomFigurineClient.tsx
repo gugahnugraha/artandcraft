@@ -27,6 +27,7 @@ import type {
   MaterialOption,
   SizeOption,
 } from "@/lib/types";
+import { ScaleComparison } from "./ScaleComparison";
 
 interface UploadedPhoto {
   objectKey: string;
@@ -379,6 +380,7 @@ export function CustomFigurineClient() {
                 );
               })}
             </div>
+            <ScaleComparison selectedSize={sizeOption} />
           </div>
 
           <div className="space-y-2.5">

@@ -195,3 +195,17 @@ export const orderStatusHistory = pgTable(
   },
   (table) => [index("order_history_order_idx").on(table.orderId)]
 );
+
+export const creatorApplications = pgTable("creator_applications", {
+  id: text("id").primaryKey(),
+  studioName: text("studio_name").notNull(),
+  contactName: text("contact_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  city: text("city").notNull(),
+  category: text("category").notNull(),
+  portfolioUrl: text("portfolio_url"),
+  bio: text("bio").notNull(),
+  status: text("status").notNull().default("pending"), // pending | reviewed | approved
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});

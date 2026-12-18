@@ -1,10 +1,11 @@
-﻿import crypto from "node:crypto";
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import { and, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import {
   catalogModels,
+  creatorApplications,
   getDb,
   isDatabaseConfigured,
   orderItems,
@@ -1434,4 +1435,59 @@ export async function updateOrderStatus(
   });
   await writeLocalStore(store);
   return hydrateOrderDTO(found);
+}
+
+// ---------- CREATOR APPLICATIONS ----------
+
+export async function createCreatorApplication(input: {
+  studioName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  city: string;
+  category: string;
+  portfolioUrl?: string;
+  bio: string;
+}) {
+  const id = `crt-${crypto.randomUUID().slice(0, 10)}`;
+  const now = new Date();
+
+  if (isDatabaseConfigured()) {
+    const db = getDb();
+    const [inserted] = await db
+      .insert(creatorApplications)
+      .values({
+        id,
+        studioName: input.studioName,
+        contactName: input.contactName,
+        email: input.email.toLowerCase(),
+        phone: input.phone,
+        city: input.city,
+        category: input.category,
+        portfolioUrl: input.portfolioUrl || null,
+        bio: input.bio,
+        status: "pending",
+        createdAt: now,
+      })
+      .returning();
+
+    return {
+      ...inserted,
+      createdAt: inserted.createdAt.toISOString(),
+    };
+  }
+
+  return {
+    id,
+    studioName: input.studioName,
+    contactName: input.contactName,
+    email: input.email.toLowerCase(),
+    phone: input.phone,
+    city: input.city,
+    category: input.category,
+    portfolioUrl: input.portfolioUrl || null,
+    bio: input.bio,
+    status: "pending",
+    createdAt: now.toISOString(),
+  };
 }

@@ -181,3 +181,14 @@ export const previewDecisionSchema = z
       });
     }
   });
+
+export const creatorApplicationSchema = z.object({
+  studioName: z.string().trim().min(2, "Nama studio/perajin wajib diisi").max(100),
+  contactName: z.string().trim().min(2, "Nama kontak wajib diisi").max(80),
+  email: z.string().trim().email("Email tidak valid").max(120),
+  phone: z.string().trim().min(8, "No. WhatsApp minimal 8 digit").max(25),
+  city: z.string().trim().min(2, "Kota asal wajib diisi").max(80),
+  category: z.string().trim().min(2, "Kategori karya wajib dipilih").max(60),
+  portfolioUrl: z.string().trim().max(250).optional(),
+  bio: z.string().trim().min(15, "Ceritakan singkat karya Anda (min. 15 karakter)").max(800),
+});

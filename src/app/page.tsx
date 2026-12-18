@@ -88,7 +88,7 @@ const CRAFT_VERTICALS = [
     name: "Etalase Perajin DIY",
     desc: "Buka toko karya DIY Anda dan jangkau kolektor di seluruh Indonesia.",
     status: "Segera",
-    href: "/login",
+    href: "/creators",
     icon: Store,
   },
 ];
