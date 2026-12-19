@@ -132,10 +132,14 @@ export function ModelDetailClient({ model }: { model: CatalogModelDTO }) {
                 {model.category}
               </span>
               <Link
-                href="/creators/artandcraft-studio"
+                href={
+                  model.creatorName === "artandcraft Studio"
+                    ? "/creators/artandcraft-studio"
+                    : "/creators"
+                }
                 className="inline-block rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted hover:text-accent hover:border-accent/40 transition-colors"
               >
-                Oleh artandcraft Studio →
+                Oleh {model.creatorName || "artandcraft Studio"} →
               </Link>
             </div>
             <h1 className="mt-3 font-display text-3xl font-semibold text-ink sm:text-4xl">

@@ -163,6 +163,8 @@ export function buildSeedModelDTOs(): CatalogModelDTO[] {
     thumbnailKey: null,
     thumbnailUrl: null,
     modelFileKey: null,
+    creatorId: null,
+    creatorName: "artandcraft Studio",
     isActive: true,
     createdAt: now,
     updatedAt: now,

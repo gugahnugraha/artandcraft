@@ -97,6 +97,15 @@ export async function requireAdmin(request?: Request): Promise<PublicUserDTO | n
   return user;
 }
 
+export async function requireCreatorOrAdmin(
+  request?: Request
+): Promise<PublicUserDTO | null> {
+  const user = await getSessionUserFromRequest(request);
+  if (!user || !user.isActive) return null;
+  if (user.role !== "creator" && user.role !== "admin") return null;
+  return user;
+}
+
 export function getSessionCookieOptions() {
   return {
     httpOnly: true,

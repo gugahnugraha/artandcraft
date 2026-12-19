@@ -17,10 +17,16 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      parsed.data.kind === "model_thumbnail" ||
-      parsed.data.kind === "preview_render"
-    ) {
+    if (parsed.data.kind === "model_thumbnail") {
+      const user = await getSessionUserFromRequest(request);
+      if (user?.role !== "admin" && user?.role !== "creator") {
+        return NextResponse.json(
+          { error: "Akses khusus kreator atau admin." },
+          { status: 403 }
+        );
+      }
+    }
+    if (parsed.data.kind === "preview_render") {
       const user = await getSessionUserFromRequest(request);
       if (user?.role !== "admin") {
         return NextResponse.json({ error: "Akses khusus admin." }, { status: 403 });

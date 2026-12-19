@@ -260,6 +260,8 @@ function mapDbModelToDTO(row: typeof catalogModels.$inferSelect): CatalogModelDT
     accentColor: row.accentColor,
     motif: row.motif as ModelMotif,
     tags: Array.isArray(row.tags) ? row.tags : [],
+    creatorId: row.creatorId ?? null,
+    creatorName: row.creatorName || "artandcraft Studio",
     isFeatured: row.isFeatured,
     isActive: row.isActive,
     createdAt: row.createdAt.toISOString(),
@@ -570,6 +572,7 @@ export async function listCatalogModels(filters?: {
   search?: string;
   featuredOnly?: boolean;
   includeInactive?: boolean;
+  creatorId?: string;
 }): Promise<CatalogModelDTO[]> {
   if (isDatabaseConfigured()) {
     const db = getDb();
@@ -582,6 +585,9 @@ export async function listCatalogModels(filters?: {
     }
     if (filters?.featuredOnly) {
       conditions.push(eq(catalogModels.isFeatured, true));
+    }
+    if (filters?.creatorId) {
+      conditions.push(eq(catalogModels.creatorId, filters.creatorId));
     }
     if (filters?.search?.trim()) {
       const q = `%${filters.search.trim()}%`;
@@ -615,6 +621,7 @@ export async function listCatalogModels(filters?: {
         : true
     )
     .filter((m) => (filters?.featuredOnly ? m.isFeatured : true))
+    .filter((m) => (filters?.creatorId ? m.creatorId === filters.creatorId : true))
     .filter((m) =>
       q
         ? m.title.toLowerCase().includes(q) ||
@@ -683,6 +690,8 @@ export async function createCatalogModel(input: {
   accentColor: string;
   motif: ModelMotif;
   tags: string[];
+  creatorId?: string | null;
+  creatorName?: string;
   isFeatured: boolean;
   isActive: boolean;
 }): Promise<CatalogModelDTO> {
@@ -712,6 +721,8 @@ export async function createCatalogModel(input: {
         accentColor: input.accentColor,
         motif: input.motif,
         tags: input.tags,
+        creatorId: input.creatorId ?? null,
+        creatorName: input.creatorName?.trim() || "artandcraft Studio",
         isFeatured: input.isFeatured,
         isActive: input.isActive,
         createdAt: now,
@@ -742,6 +753,8 @@ export async function createCatalogModel(input: {
     accentColor: input.accentColor,
     motif: input.motif,
     tags: input.tags,
+    creatorId: input.creatorId ?? null,
+    creatorName: input.creatorName?.trim() || "artandcraft Studio",
     isFeatured: input.isFeatured,
     isActive: input.isActive,
     createdAt: now.toISOString(),
@@ -1762,4 +1775,26 @@ export async function reviewCreatorApplication(
   }
   await writeLocalStore(store);
   return { application: found, promotedUser };
+}
+
+export async function listCreatorOrders(creatorId: string): Promise<OrderDTO[]> {
+  const creatorModels = await listCatalogModels({
+    includeInactive: true,
+    creatorId,
+  });
+  const modelIdSet = new Set(creatorModels.map((m) => m.id));
+  if (modelIdSet.size === 0) return [];
+
+  const allOrders = await listOrders();
+  return allOrders
+    .filter((order) =>
+      order.items.some((item) => item.modelId && modelIdSet.has(item.modelId))
+    )
+    .map((order) => ({
+      ...order,
+      adminNotes: null,
+      items: order.items.filter(
+        (item) => item.modelId && modelIdSet.has(item.modelId)
+      ),
+    }));
 }

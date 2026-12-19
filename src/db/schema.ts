@@ -80,6 +80,8 @@ export const catalogModels = pgTable(
     accentColor: text("accent_color").notNull().default("#C2593A"),
     motif: text("motif").notNull().default("figurine"), // SVG visual preset for studio showcase
     tags: jsonb("tags").$type<string[]>().notNull().default([]),
+    creatorId: text("creator_id").references(() => users.id, { onDelete: "set null" }),
+    creatorName: text("creator_name").notNull().default("artandcraft Studio"),
     isFeatured: boolean("is_featured").notNull().default(false),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

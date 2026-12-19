@@ -32,8 +32,8 @@ export function ProductCard({ model }: { model: CatalogModelDTO }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-muted">
-          <span>artandcraft Studio</span>
-          <span className="inline-flex items-center gap-1">
+          <span className="truncate">{model.creatorName || "artandcraft Studio"}</span>
+          <span className="inline-flex items-center gap-1 shrink-0">
             <Clock className="h-3 w-3" />±{model.estimatedDays} hari
           </span>
         </div>

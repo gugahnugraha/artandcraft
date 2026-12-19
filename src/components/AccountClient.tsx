@@ -206,7 +206,7 @@ export function AccountClient({
           )}
 
           {user.role === "creator" && (
-            <div className="rounded-[28px] border border-sage/30 bg-sage/10 p-6 space-y-2">
+            <div className="rounded-[28px] border border-sage/30 bg-sage/10 p-6 space-y-3">
               <div className="flex items-center gap-2">
                 <Store className="h-5 w-5 text-sage" />
                 <h3 className="font-display text-lg font-bold text-ink">
@@ -215,9 +215,13 @@ export function AccountClient({
               </div>
               <p className="text-xs leading-relaxed text-muted">
                 Akun Anda sudah terverifikasi sebagai mitra kreator/perajin
-                artandcraft.id. Portal kelola etalase mandiri sedang disiapkan untuk
-                rilis marketplace berikutnya.
+                artandcraft.id. Kelola katalog karya dan pantau pesanan langsung di
+                portal etalase Anda.
               </p>
+              <ButtonLink href="/creator" variant="sage" size="sm">
+                <Store className="h-3.5 w-3.5" />
+                Buka Etalase Kreator
+              </ButtonLink>
             </div>
           )}
         </div>

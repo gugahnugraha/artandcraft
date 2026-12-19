@@ -65,6 +65,8 @@ export interface CatalogModelDTO {
   accentColor: string;
   motif: ModelMotif;
   tags: string[];
+  creatorId: string | null;
+  creatorName: string;
   isFeatured: boolean;
   isActive: boolean;
   createdAt: string;

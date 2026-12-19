@@ -44,15 +44,21 @@ export async function POST(request: Request) {
       );
     }
 
-    // Only admin can upload catalog model thumbnails or 3D preview renders
+    // Only admin/creator can upload catalog model thumbnails; only admin can upload 3D preview renders
     const sessionUser = await getSessionUserFromRequest(request);
     if (
-      (kindParsed.data === "model_thumbnail" ||
-        kindParsed.data === "preview_render") &&
-      sessionUser?.role !== "admin"
+      kindParsed.data === "model_thumbnail" &&
+      sessionUser?.role !== "admin" &&
+      sessionUser?.role !== "creator"
     ) {
       return NextResponse.json(
-        { error: "Hanya admin yang dapat mengunggah aset ini." },
+        { error: "Hanya kreator atau admin yang dapat mengunggah gambar produk." },
+        { status: 403 }
+      );
+    }
+    if (kindParsed.data === "preview_render" && sessionUser?.role !== "admin") {
+      return NextResponse.json(
+        { error: "Hanya admin yang dapat mengunggah preview 3D." },
         { status: 403 }
       );
     }
